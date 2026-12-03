@@ -1,0 +1,15 @@
+<div class="task-row">
+    <input type="checkbox" 
+    [checked]="task().done" 
+    (change)="onToggle()" />
+
+    <span [class.done]="task().done">
+        {{ task().title }}
+    </span>
+    @if (task().description) {
+        <p class="desc">{{ task().description }}</p>
+    }
+    <button type="button" class="btn btn-danger btn-sm" (click)="onDelete()">
+        delete
+    </button>
+</div>
