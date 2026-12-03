@@ -1,40 +1,44 @@
-<h2>Task Component</h2>
+<h2>task list component</h2>
 <p class="counter">{{ statusCounter() }}</p>
 
-<form [formGroup]="taskForm" (ngSubmit)="addTask()">
+<form [formGroup]="taskForm" (ngSubmit)="addTask()"x>
     <div class="form-group">
         <label for="title">title</label>
         <input type="text" id="title" formControlName="title" class="form-control" 
                 placeholder="Enter task title"/>
+        
         @if (titleControl.touched && titleControl.hasError('required')) {
-                <small class="error">title is required</small>     
+            <small class="error">title is required</small>     
         }
         @if (titleControl.touched && titleControl.hasError('minlength')) {
-                <small class="error">title must be at least 3 characters long</small>
+            <small class="error">title must be at least 3 characters long</small>
         }
         @if (titleControl.touched && titleControl.hasError('maxlength')) {
-                <small class="error">title cannot exceed 50 characters</small>
-        }   
+            <small class="error">title cannot exceed 80 characters</small>
+        } 
+        @if (titleControl.touched && titleControl.hasError('whitespace')) {
+            <small class="error">title cannot be only spaces</small>
+        }  
     </div>
+
     <div class="form-group">
         <label for="description">description</label>
-        <textarea id="description" formControlName="description" class="form-control" placeholder="Enter task description   "></textarea>
+        <textarea id="description" formControlName="description" class="form-control" placeholder="enter task description   "></textarea>
         @if (descControl.touched && descControl.hasError('maxlength')) {
-                <small class="error">description cannot exceed 200 characters</small>
+                <small class="error">description cannot exceed 150 characters</small>
         }
         
     </div>
 
-    <button type="submit" class="btn btn-primary">Add Task</button>
-
+<button type="submit" class="btn btn-primary" [disabled]="taskForm.invalid">add task</button>
 </form>
 
 <div class="task-container">
     @for(item of tasks(); track item.id) {
         <app-task-item
             [task] = "item"
-            (toggled)="onToggle($event)"
-            (deleted)="onDelete($event)"
+            (toggled)="handleToggle($event)"
+            (deleted)="handleDelete($event)"
         >
         </app-task-item>
     }

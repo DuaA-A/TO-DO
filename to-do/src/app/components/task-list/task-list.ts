@@ -1,14 +1,27 @@
 import { Component, signal, computed, inject } from '@angular/core';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators,} from '@angular/forms';
+import { AbstractControl,ValidatorFn, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators,} from '@angular/forms';
 import { Task } from '../../models/task.model';
 import { TaskItem } from '../task-item/task-item';
 
-function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
-  const value = (control.value ?? '') as string;
-  if (value.length > 0 && value.trim().length === 0) {
-    return { whitespace: true };
-  }
-  return null;
+function trimmedTextValidator(minLength = 0): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = (control.value ?? '') as string;
+
+    if (value.length === 0) {
+      return null;
+    }
+
+    const trimmed = value.trim();
+    if (trimmed.length === 0) {
+      return { whitespace: true };
+    }
+
+    if (minLength > 0 && trimmed.length < minLength) {
+      return { minlength: { requiredLength: minLength, actualLength: trimmed.length } };
+    }
+
+    return null;
+  };
 }
 
 @Component({
@@ -36,7 +49,7 @@ export class TaskList {
   taskForm = this.fb.nonNullable.group({
     title: [
       '',
-      [Validators.required, Validators.minLength(3), Validators.maxLength(80), noWhitespaceValidator],
+      [Validators.required, Validators.maxLength(80), trimmedTextValidator(3)],
     ],
     description: ['', [Validators.maxLength(150)]],
   });
